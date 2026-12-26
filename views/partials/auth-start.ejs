@@ -1,0 +1,19 @@
+<%- include('head', { bodyClass: 'auth-body' }) %>
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <%- include('logo') %>
+    <div class="auth-aside-body">
+      <h2>Security that stays out of your way.</h2>
+      <p>Every sign-in is checked by several independent layers before anyone gets in.</p>
+      <ul class="layer-list">
+        <li><%- icon('key') %><div><strong>Salted scrypt hashing</strong><span>Your password is never stored, only a slow one-way hash.</span></div></li>
+        <li><%- icon('smartphone') %><div><strong>Mandatory two-factor</strong><span>Authenticator app or a one-time email code, every time.</span></div></li>
+        <li><%- icon('lock') %><div><strong>Automatic lockout</strong><span>3 wrong attempts and the account pauses, with a growing timeout.</span></div></li>
+        <li><%- icon('bell') %><div><strong>New-device alerts</strong><span>Email &amp; SMS the moment an unknown device signs in.</span></div></li>
+      </ul>
+    </div>
+    <p class="auth-aside-foot"><%- icon('shieldCheck') %> Protected against SQL injection, XSS &amp; CSRF</p>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <%- include('flash') %>

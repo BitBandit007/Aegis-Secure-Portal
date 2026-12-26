@@ -1,0 +1,12 @@
+<%- include('../partials/app-start', { subtitle: 'Authenticator app is now active.' }) %>
+<section class="panel setup">
+  <div class="alert alert-success"><%- icon('check') %><span>Two-factor authentication with your authenticator app is ON.</span></div>
+  <h2>Save your backup codes</h2>
+  <p class="muted">If you lose your phone, each code below lets you sign in <strong>once</strong>. They are shown only now — store them somewhere safe (a password manager or printed copy).</p>
+  <div class="codes" id="codes"><% for (const c of codes) { %><code><%= c %></code><% } %></div>
+  <div class="row-gap">
+    <button class="btn btn-ghost" type="button" data-copy="#codes">Copy codes</button>
+    <a class="btn btn-primary" href="/account">I've saved them</a>
+  </div>
+</section>
+<%- include('../partials/app-end') %>

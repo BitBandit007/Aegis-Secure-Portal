@@ -1,0 +1,50 @@
+<%- include('../partials/auth-start') %>
+<div class="card-head">
+  <h1>Create your account</h1>
+  <p>It takes a minute. We'll verify your email right after.</p>
+</div>
+<% if (errors.form) { %><div class="alert alert-error" role="alert"><%- icon('alert') %><span><%= errors.form %></span></div><% } %>
+<form method="post" action="/register" class="form" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="grid-2">
+    <label class="field <%= errors.fullName ? 'has-error' : '' %>">
+      <span>Full name</span>
+      <input name="fullName" value="<%= values.fullName || '' %>" autocomplete="name" maxlength="80" required>
+      <% if (errors.fullName) { %><small class="err"><%= errors.fullName %></small><% } %>
+    </label>
+    <label class="field <%= errors.username ? 'has-error' : '' %>">
+      <span>Username</span>
+      <input name="username" value="<%= values.username || '' %>" autocomplete="username" maxlength="30" pattern="[a-zA-Z0-9_.]{3,30}" required>
+      <% if (errors.username) { %><small class="err"><%= errors.username %></small><% } %>
+    </label>
+  </div>
+  <label class="field <%= errors.email ? 'has-error' : '' %>">
+    <span>Email</span>
+    <div class="input-icon"><%- icon('mail') %><input type="email" name="email" value="<%= values.email || '' %>" autocomplete="email" maxlength="254" required></div>
+    <% if (errors.email) { %><small class="err"><%= errors.email %></small><% } %>
+  </label>
+  <label class="field <%= errors.phone ? 'has-error' : '' %>">
+    <span>Mobile number <em>(optional, for SMS alerts)</em></span>
+    <div class="input-icon"><%- icon('phone') %><input type="tel" name="phone" value="<%= values.phone || '' %>" placeholder="+8801712345678" autocomplete="tel" maxlength="20"></div>
+    <% if (errors.phone) { %><small class="err"><%= errors.phone %></small><% } %>
+  </label>
+  <label class="field <%= errors.password ? 'has-error' : '' %>">
+    <span>Password</span>
+    <div class="input-icon"><%- icon('key') %><input type="password" name="password" autocomplete="new-password" maxlength="128" required data-strength>
+      <button type="button" class="reveal" data-reveal aria-label="Show password"><%- icon('eye') %></button></div>
+    <%- include('../partials/strength') %>
+    <% if (errors.password) { for (const e of errors.password) { %><small class="err"><%= e %></small><% } } %>
+  </label>
+  <label class="field <%= errors.confirm ? 'has-error' : '' %>">
+    <span>Confirm password</span>
+    <div class="input-icon"><%- icon('key') %><input type="password" name="confirm" autocomplete="new-password" maxlength="128" required data-confirm></div>
+    <small class="err" data-confirm-msg <%= errors.confirm ? '' : 'hidden' %>><%= errors.confirm || 'Passwords do not match.' %></small>
+  </label>
+  <label class="check <%= errors.terms ? 'has-error' : '' %>">
+    <input type="checkbox" name="terms" required> <span>I agree to the terms and understand my activity is logged for security.</span>
+  </label>
+  <button class="btn btn-primary btn-block">Create account <%- icon('arrowRight') %></button>
+</form>
+<p class="card-foot">Already have an account? <a class="link" href="/login">Sign in</a></p>
+<%- include('../partials/auth-end') %>

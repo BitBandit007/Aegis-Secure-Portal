@@ -1,0 +1,19 @@
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Event</th><% if (showUser) { %><th>User</th><% } %><th>Details</th><th>IP address</th><th>When</th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %>
+    <tr><td colspan="<%= showUser ? 5 : 4 %>" class="empty"><%- icon('search') %> No matching activity.</td></tr>
+  <% } %>
+  <% for (const r of rows) { %>
+    <tr>
+      <td><span class="sev sev-<%= r.severity %>"></span><strong><%= labelFor(r.event) %></strong></td>
+      <% if (showUser) { %><td><%= r.username || '—' %></td><% } %>
+      <td class="muted small"><%= r.detail || '' %></td>
+      <td><code><%= r.ip || '—' %></code></td>
+      <td class="nowrap muted" title="<%= fmtDate(r.created_at) %>"><%= ago(r.created_at) %></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>

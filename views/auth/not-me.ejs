@@ -1,0 +1,19 @@
+<%- include('../partials/auth-start') %>
+<div class="card-head">
+  <span class="step-icon danger"><%- icon('alert') %></span>
+  <h1>Secure your account</h1>
+  <p>If you didn't sign in from that new device, someone may know your password. This will:</p>
+</div>
+<ul class="check-list danger">
+  <li><%- icon('x') %> Sign out every session, everywhere</li>
+  <li><%- icon('x') %> Forget all trusted devices</li>
+  <li><%- icon('x') %> Disable your current password</li>
+  <li><%- icon('check') %> Let you choose a new password right away</li>
+</ul>
+<form method="post" action="/not-me" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="token" value="<%= token %>">
+  <button class="btn btn-danger btn-block">Lock it down</button>
+</form>
+<p class="card-foot"><a class="link" href="/login">It was me, cancel</a></p>
+<%- include('../partials/auth-end') %>

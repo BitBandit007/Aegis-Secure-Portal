@@ -1,0 +1,25 @@
+<%- include('../partials/auth-start') %>
+<% if (sent) { %>
+  <div class="card-head">
+    <span class="step-icon ok"><%- icon('mail') %></span>
+    <h1>Check your email</h1>
+    <p>If an account uses that address, a reset link is on its way. It works once and expires in 15 minutes.</p>
+  </div>
+  <a class="btn btn-ghost btn-block" href="/login">Back to sign in</a>
+<% } else { %>
+  <div class="card-head">
+    <span class="step-icon"><%- icon('key') %></span>
+    <h1>Forgot your password?</h1>
+    <p>Enter your account email and we'll send you a secure reset link.</p>
+  </div>
+  <% if (locals.error) { %><div class="alert alert-error" role="alert"><%- icon('alert') %><span><%= error %></span></div><% } %>
+  <form method="post" action="/forgot-password" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="field"><span>Email</span>
+      <div class="input-icon"><%- icon('mail') %><input type="email" name="email" autocomplete="email" maxlength="254" required autofocus></div>
+    </label>
+    <button class="btn btn-primary btn-block">Send reset link</button>
+  </form>
+  <p class="card-foot"><a class="link" href="/login">← Back to sign in</a></p>
+<% } %>
+<%- include('../partials/auth-end') %>

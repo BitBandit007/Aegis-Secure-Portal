@@ -1,0 +1,17 @@
+<%- include('../partials/app-start', { subtitle: 'Link Google Authenticator, Microsoft Authenticator, Authy or any TOTP app.' }) %>
+<section class="panel setup">
+  <ol class="steps">
+    <li><strong>Install an authenticator app</strong><span class="muted">Google Authenticator, Microsoft Authenticator, Authy, 1Password…</span></li>
+    <li><strong>Scan this QR code</strong>
+      <div class="qr-wrap"><img src="<%= qr %>" alt="QR code for authenticator app" width="220" height="220">
+        <div><span class="muted small">Can't scan? Enter this key manually:</span><code class="secret"><%= secret %></code></div></div></li>
+    <li><strong>Enter the 6-digit code to confirm</strong>
+      <form method="post" action="/account/2fa/enable" class="form form-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required autofocus>
+        <button class="btn btn-primary">Activate</button>
+        <a class="btn btn-ghost" href="/account">Cancel</a>
+      </form></li>
+  </ol>
+</section>
+<%- include('../partials/app-end') %>

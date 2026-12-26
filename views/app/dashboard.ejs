@@ -1,0 +1,49 @@
+<%- include('../partials/app-start', { subtitle: 'Welcome back, ' + user.full_name.split(' ')[0] + '. Here is your security overview.' }) %>
+<section class="grid-stats">
+  <div class="stat"><span class="stat-icon violet"><%- icon('shieldCheck') %></span><div><b><%= score %>%</b><span>Security score</span></div></div>
+  <div class="stat"><span class="stat-icon cyan"><%- icon('monitor') %></span><div><b><%= stats.devices %></b><span>Trusted devices</span></div></div>
+  <div class="stat"><span class="stat-icon green"><%- icon('activity') %></span><div><b><%= stats.sessions %></b><span>Active sessions</span></div></div>
+  <div class="stat"><span class="stat-icon <%= stats.failures ? 'red' : 'green' %>"><%- icon('alert') %></span><div><b><%= stats.failures %></b><span>Failed sign-ins (7 days)</span></div></div>
+</section>
+
+<section class="grid-main">
+  <div class="panel">
+    <div class="panel-head"><h2>Security health</h2><span class="muted small">Previous sign-in: <%= stats.lastLogin ? ago(stats.lastLogin.created_at) + ' from ' + stats.lastLogin.ip : 'this is your first' %></span></div>
+    <div class="score">
+      <div class="ring" data-score="<%= score %>"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span><%= score %></span></div>
+      <ul class="check-list">
+        <% for (const c of checks) { %>
+          <li class="<%= c.ok ? 'ok' : 'todo' %>"><%- icon(c.ok ? 'check' : 'x') %> <span><%= c.label %></span>
+            <% if (!c.ok && c.fix) { %><a class="link small" href="<%= c.fix %>">Fix</a><% } %></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Your account</h2><a class="link small" href="/account">Manage</a></div>
+    <dl class="kv">
+      <dt>Username</dt><dd>@<%= user.username %></dd>
+      <dt>Email</dt><dd><%= user.email %> <span class="tag tag-ok">verified</span></dd>
+      <dt>Phone</dt><dd><%= user.phone || 'Not added' %></dd>
+      <dt>Two-factor</dt><dd><%= user.totp_enabled ? 'Authenticator app' : 'Email codes' %></dd>
+      <dt>Password set</dt><dd><%= ago(user.password_changed_at) %></dd>
+      <dt>Member since</dt><dd><%= fmtDate(user.created_at) %></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Activity log</h2><span class="muted small">Every security event on your account</span></div>
+  <form class="search-bar" method="get" action="/dashboard" role="search">
+    <div class="input-icon grow"><%- icon('search') %><input type="search" name="q" value="<%= q %>" placeholder="Search events, IP addresses, devices…" maxlength="80" aria-label="Search activity"></div>
+    <select name="severity" aria-label="Severity">
+      <option value="">All severities</option>
+      <% for (const s of ['info', 'warning', 'danger']) { %><option value="<%= s %>" <%= severity === s ? 'selected' : '' %>><%= s %></option><% } %>
+    </select>
+    <button class="btn btn-primary">Search</button>
+    <% if (q || severity) { %><a class="btn btn-ghost" href="/dashboard">Clear</a><% } %>
+  </form>
+  <%- include('../partials/activity-table', { rows: activity.rows, showUser: false }) %>
+  <%- include('../partials/pager', { data: activity, base: '/dashboard', params: { q, severity } }) %>
+</section>
+<%- include('../partials/app-end') %>

@@ -1,0 +1,35 @@
+<%- include('head', { bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <%- include('logo') %>
+    <nav class="side-nav">
+      <span class="side-label">Workspace</span>
+      <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>"><%- icon('grid') %> Dashboard</a>
+      <a href="/account" class="<%= path.startsWith('/account') ? 'active' : '' %>"><%- icon('settings') %> Account &amp; security</a>
+      <% if (user.role === 'admin') { %>
+        <span class="side-label">Administration</span>
+        <a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>"><%- icon('users') %> Users</a>
+        <a href="/admin/audit" class="<%= path === '/admin/audit' ? 'active' : '' %>"><%- icon('activity') %> Security log</a>
+      <% } %>
+      <% if (devMailbox) { %>
+        <span class="side-label">Development</span>
+        <a href="/dev/mailbox" target="_blank" rel="noopener"><%- icon('inbox') %> Dev mailbox</a>
+      <% } %>
+    </nav>
+    <div class="side-user">
+      <span class="avatar"><%= user.full_name.trim().charAt(0).toUpperCase() %></span>
+      <div class="side-user-info"><strong><%= user.full_name %></strong><span>@<%= user.username %> · <%= user.role %></span></div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="icon-btn" title="Sign out" aria-label="Sign out"><%- icon('logout') %></button>
+      </form>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu"><%- icon('menu') %></button>
+      <div class="topbar-title"><h1><%= title %></h1><% if (locals.subtitle) { %><p><%= subtitle %></p><% } %></div>
+      <div class="session-chip" title="Automatic sign-out after inactivity"><%- icon('clock') %><span id="session-left">—</span></div>
+    </header>
+    <main class="content">
+      <%- include('flash') %>

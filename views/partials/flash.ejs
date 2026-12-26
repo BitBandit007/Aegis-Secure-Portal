@@ -1,0 +1,6 @@
+<% for (const f of flash) { %>
+  <div class="alert alert-<%= f.type %>" role="status">
+    <%- icon(f.type === 'success' ? 'check' : f.type === 'info' ? 'bell' : 'alert') %>
+    <span><%= f.message %></span>
+  </div>
+<% } %>

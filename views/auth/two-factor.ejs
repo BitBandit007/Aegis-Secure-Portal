@@ -1,0 +1,28 @@
+<%- include('../partials/auth-start') %>
+<div class="card-head">
+  <span class="step-badge"><%- icon('shieldCheck') %> Step 2 of 2</span>
+  <span class="step-icon"><%- icon(method === 'totp' ? 'smartphone' : 'mail') %></span>
+  <h1>Two-factor verification</h1>
+  <% if (method === 'totp') { %>
+    <p>Open your authenticator app and enter the 6-digit code for <strong><%= appName %></strong>.</p>
+  <% } else { %>
+    <p>We emailed a one-time code to <strong><%= email %></strong>. It expires in 10 minutes.</p>
+  <% } %>
+</div>
+<form method="post" action="/login/2fa" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label class="field"><span><%= method === 'totp' ? 'Authentication code' : 'Email code' %></span>
+    <input class="otp-input" name="code" autocomplete="one-time-code" maxlength="9" placeholder="••••••" required autofocus>
+  </label>
+  <button class="btn btn-primary btn-block">Verify &amp; sign in</button>
+</form>
+<% if (method === 'totp') { %>
+  <p class="muted small center">Lost your phone? Enter one of your backup codes (e.g. <code>ab12-cd34</code>) instead.</p>
+<% } else { %>
+  <form method="post" action="/login/2fa/resend" class="inline-form center">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <span class="muted small">No email?</span> <button class="link-btn">Resend code</button>
+  </form>
+<% } %>
+<p class="card-foot"><a class="link" href="/login">← Use a different account</a></p>
+<%- include('../partials/auth-end') %>

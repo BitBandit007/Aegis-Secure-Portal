@@ -1,0 +1,18 @@
+<%- include('../partials/auth-start') %>
+<div class="card-head">
+  <span class="step-icon"><%- icon('mail') %></span>
+  <h1>Check your inbox</h1>
+  <p>We sent a 6-digit code to <strong><%= email %></strong>. It expires in 15 minutes.</p>
+</div>
+<form method="post" action="/verify-email" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label class="field"><span>Verification code</span>
+    <input class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required autofocus>
+  </label>
+  <button class="btn btn-primary btn-block">Verify email</button>
+</form>
+<form method="post" action="/verify-email/resend" class="inline-form center">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <span class="muted small">Didn't get it?</span> <button class="link-btn">Send a new code</button>
+</form>
+<%- include('../partials/auth-end') %>

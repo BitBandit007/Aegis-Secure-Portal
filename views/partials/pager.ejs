@@ -1,0 +1,11 @@
+<% if (data.pages > 1) { %>
+<nav class="pager" aria-label="Pagination">
+  <span><%= data.total %> result<%= data.total === 1 ? '' : 's' %> · page <%= data.page %> of <%= data.pages %></span>
+  <div>
+    <% if (data.page > 1) { %><a class="btn btn-ghost btn-sm" href="<%= qs(base, { ...params, page: data.page - 1 }) %>">Previous</a><% } %>
+    <% if (data.page < data.pages) { %><a class="btn btn-ghost btn-sm" href="<%= qs(base, { ...params, page: data.page + 1 }) %>">Next</a><% } %>
+  </div>
+</nav>
+<% } else { %>
+<p class="pager"><span><%= data.total %> result<%= data.total === 1 ? '' : 's' %></span></p>
+<% } %>

@@ -1,0 +1,14 @@
+<%- include('../partials/head', { bodyClass: 'auth-body' }) %>
+<main class="error-page">
+  <%- include('../partials/logo') %>
+  <div class="error-card">
+    <span class="error-code"><%= code %></span>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <div class="row-gap">
+      <% if (locals.action) { %><a class="btn btn-primary" href="<%= action.href %>"><%= action.label %></a><% } %>
+      <a class="btn btn-ghost" href="<%= user ? '/dashboard' : '/' %>">Go home</a>
+    </div>
+  </div>
+</main>
+<%- include('../partials/foot') %>

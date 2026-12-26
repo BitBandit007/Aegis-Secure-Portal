@@ -1,0 +1,91 @@
+<%- include('../partials/app-start', { subtitle: 'Manage your profile, password, two-factor authentication and devices.' }) %>
+<% if (errors.length) { %>
+  <div class="alert alert-error" role="alert"><%- icon('alert') %><ul class="plain"><% for (const e of errors) { %><li><%= e %></li><% } %></ul></div>
+<% } %>
+<section class="grid-main">
+  <div class="panel" id="profile">
+    <div class="panel-head"><h2>Profile</h2></div>
+    <form method="post" action="/account/profile" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="field"><span>Full name</span><input name="fullName" value="<%= user.full_name %>" maxlength="80" required></label>
+      <label class="field"><span>Email</span><input value="<%= user.email %>" disabled></label>
+      <label class="field"><span>Mobile for SMS alerts</span><input type="tel" name="phone" value="<%= user.phone || '' %>" placeholder="+8801712345678" maxlength="20"></label>
+      <button class="btn btn-ghost">Save profile</button>
+    </form>
+  </div>
+
+  <div class="panel" id="password">
+    <div class="panel-head"><h2>Change password</h2><span class="muted small">Last changed <%= ago(user.password_changed_at) %></span></div>
+    <form method="post" action="/account/password" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="text" name="username" value="<%= user.username %>" autocomplete="username" hidden>
+      <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>
+      <label class="field"><span>New password</span>
+        <div class="input-icon"><%- icon('key') %><input type="password" name="password" autocomplete="new-password" maxlength="128" required data-strength>
+          <button type="button" class="reveal" data-reveal aria-label="Show password"><%- icon('eye') %></button></div>
+        <%- include('../partials/strength') %>
+      </label>
+      <label class="field"><span>Confirm new password</span><input type="password" name="confirm" autocomplete="new-password" maxlength="128" required data-confirm>
+        <small class="err" data-confirm-msg hidden>Passwords do not match.</small></label>
+      <button class="btn btn-primary">Update password</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel" id="two-factor">
+  <div class="panel-head"><h2>Two-factor authentication</h2>
+    <span class="tag <%= user.totp_enabled ? 'tag-ok' : 'tag-warn' %>"><%= user.totp_enabled ? 'Authenticator app' : 'Email codes only' %></span></div>
+  <% if (user.totp_enabled) { %>
+    <p class="muted">Sign-ins require a code from your authenticator app. You have <strong><%= backupLeft %></strong> unused backup code<%= backupLeft === 1 ? '' : 's' %>.</p>
+    <details class="disclose">
+      <summary>Turn off authenticator app</summary>
+      <form method="post" action="/account/2fa/disable" class="form form-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="text" name="username" value="<%= user.username %>" autocomplete="username" hidden>
+        <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>
+        <label class="field"><span>Authenticator code</span><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+        <button class="btn btn-danger">Turn off</button>
+      </form>
+    </details>
+  <% } else { %>
+    <div class="callout">
+      <%- icon('smartphone') %>
+      <div><strong>Upgrade to an authenticator app</strong><p class="muted">Right now your second factor is a code sent to your email. An app like Google Authenticator or Microsoft Authenticator is faster and stronger: if your email is ever compromised, your account stays safe.</p></div>
+      <a class="btn btn-primary" href="/account/2fa/setup">Set up</a>
+    </div>
+  <% } %>
+</section>
+
+<section class="grid-main">
+  <div class="panel">
+    <div class="panel-head"><h2>Trusted devices</h2><span class="muted small">Unknown devices trigger an email/SMS alert</span></div>
+    <ul class="list">
+      <% for (const d of devices) { %>
+        <li><span class="list-icon"><%- icon(/Android|iOS/.test(d.label) ? 'smartphone' : 'monitor') %></span>
+          <div><strong><%= d.label %></strong><span class="muted small">IP <%= d.ip %> · first seen <%= fmtDate(d.first_seen) %> · last used <%= ago(d.last_seen) %></span></div>
+          <form method="post" action="/account/devices/<%= d.id %>/delete">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="icon-btn" title="Forget device" aria-label="Forget device"><%- icon('trash') %></button>
+          </form></li>
+      <% } %>
+      <% if (!devices.length) { %><li class="muted">No trusted devices.</li><% } %>
+    </ul>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Active sessions</h2>
+      <% if (sessions.length > 1) { %>
+      <form method="post" action="/account/sessions/revoke">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-ghost btn-sm">Sign out others</button>
+      </form><% } %>
+    </div>
+    <ul class="list">
+      <% for (const s of sessions) { %>
+        <li><span class="list-icon"><%- icon('activity') %></span>
+          <div><strong><%= s.ip %> <% if (s.current) { %><span class="tag tag-ok">this session</span><% } %></strong>
+            <span class="muted small">Started <%= fmtDate(s.created_at) %> · active <%= ago(s.last_seen_at) %></span></div></li>
+      <% } %>
+    </ul>
+  </div>
+</section>
+<%- include('../partials/app-end') %>

@@ -1,0 +1,29 @@
+<%- include('../partials/auth-start') %>
+<div class="card-head">
+  <span class="step-icon"><%- icon('lock') %></span>
+  <h1>Choose a new password</h1>
+  <p>After this, every device signed in to your account will be signed out.</p>
+</div>
+<% if (errors.length) { %>
+  <div class="alert alert-error" role="alert"><%- icon('alert') %><ul class="plain"><% for (const e of errors) { %><li><%= e %></li><% } %></ul></div>
+<% } %>
+<form method="post" action="/reset-password" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="token" value="<%= token %>">
+  <label class="field"><span>New password</span>
+    <div class="input-icon"><%- icon('key') %><input type="password" name="password" autocomplete="new-password" maxlength="128" required data-strength autofocus>
+      <button type="button" class="reveal" data-reveal aria-label="Show password"><%- icon('eye') %></button></div>
+    <%- include('../partials/strength') %>
+  </label>
+  <label class="field"><span>Confirm new password</span>
+    <div class="input-icon"><%- icon('key') %><input type="password" name="confirm" autocomplete="new-password" maxlength="128" required data-confirm></div>
+    <small class="err" data-confirm-msg hidden>Passwords do not match.</small>
+  </label>
+  <% if (needsTotp) { %>
+    <label class="field"><span>Authenticator code <em>(your account has 2FA)</em></span>
+      <input class="otp-input" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+    </label>
+  <% } %>
+  <button class="btn btn-primary btn-block">Update password</button>
+</form>
+<%- include('../partials/auth-end') %>

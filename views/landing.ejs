@@ -1,0 +1,123 @@
+<%- include('partials/head', { bodyClass: 'landing-body' }) %>
+<header class="site-nav">
+  <%- include('partials/logo') %>
+  <nav class="site-links">
+    <a href="#features">Features</a>
+    <a href="#flow">How sign-in works</a>
+    <a href="#defences">Attack defences</a>
+  </nav>
+  <div class="site-cta">
+    <% if (user) { %>
+      <a class="btn btn-primary btn-sm" href="/dashboard">Open dashboard</a>
+    <% } else { %>
+      <a class="btn btn-ghost btn-sm" href="/login">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+    <% } %>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><%- icon('shieldCheck') %> Secure access portal</span>
+      <h1>Your account, behind <span class="grad">seven locks</span>.</h1>
+      <p class="lead"><%= appName %> combines hashed passwords, mandatory two-factor authentication, automatic lockouts and new-device alerts, so a leaked password is no longer enough to get in.</p>
+      <div class="row-gap">
+        <a class="btn btn-primary btn-lg" href="/register">Create a free account <%- icon('arrowRight') %></a>
+        <a class="btn btn-ghost btn-lg" href="/login">Sign in</a>
+      </div>
+      <ul class="hero-points">
+        <li><%- icon('check') %> scrypt hashing</li>
+        <li><%- icon('check') %> TOTP &amp; email 2FA</li>
+        <li><%- icon('check') %> SQLi · XSS · CSRF proof</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="mock mock-login">
+        <div class="mock-head"><span class="logo-mark sm"><%- icon('shield') %></span> Two-factor verification</div>
+        <div class="mock-otp"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span class="blink">_</span></div>
+        <div class="mock-btn">Verify &amp; sign in</div>
+        <div class="mock-note"><%- icon('clock') %> Code refreshes in 18s</div>
+      </div>
+      <div class="mock mock-alert">
+        <span class="stat-icon amber"><%- icon('bell') %></span>
+        <div><strong>New sign-in detected</strong><span>Firefox on Linux · 103.84.x.x</span></div>
+      </div>
+      <div class="mock mock-lock">
+        <span class="stat-icon red"><%- icon('lock') %></span>
+        <div><strong>3 failed attempts</strong><span>Account locked for 60 s</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <span class="eyebrow">Security features</span>
+      <h2>Every layer the assignment asks for, and a few more.</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature"><span class="f-icon"><%- icon('user') %></span><h3>Username &amp; password</h3><p>Sign in with username or email. Validated on the server, with generic errors so attackers can't tell which accounts exist.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('smartphone') %></span><h3>Two-factor authentication</h3><p>Always on. Use an authenticator app (RFC 6238 TOTP, QR setup and backup codes) or a one-time code sent by email.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('fingerprint') %></span><h3>Salted password hashing</h3><p>Memory-hard <strong>scrypt</strong> with a random 16-byte salt for each user, checked with a constant-time comparison.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('lock') %></span><h3>Lockout after 3 failures</h3><p>Three wrong passwords or 2FA codes lock the account. Each new lock lasts twice as long, plus per-IP rate limiting.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('key') %></span><h3>Password recovery</h3><p>A single-use, hashed reset link that expires in 15 minutes. Resetting signs out every session, and accounts with an authenticator app also need a 2FA code.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('check') %></span><h3>Strong password policy</h3><p>At least 12 characters with upper and lower case, a number and a symbol. Common passwords and passwords that contain your name are blocked.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('bell') %></span><h3>New-device alerts</h3><p>An email (and SMS, if you add a number) goes out whenever an unknown device signs in. One click on "This wasn't me" locks out the intruder.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('clock') %></span><h3>Session timeout</h3><p>You are signed out after 15 minutes of inactivity, with a warning first. Session IDs change at every sign-in to stop session fixation.</p></article>
+      <article class="feature"><span class="f-icon"><%- icon('activity') %></span><h3>Audit log &amp; admin search</h3><p>Every security event is recorded. Admins can search users and the full log, unlock accounts and disable users.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="flow">
+    <div class="section-head">
+      <span class="eyebrow">Sign-in pipeline</span>
+      <h2>What happens when you press "Sign in"</h2>
+    </div>
+    <ol class="flow">
+      <li><span>1</span><h3>Rate limit &amp; CSRF check</h3><p>The request must carry this session's secret token and come from this site, within the per-IP limit.</p></li>
+      <li><span>2</span><h3>Lockout check</h3><p>A locked account is refused before its password is even checked.</p></li>
+      <li><span>3</span><h3>Password verified</h3><p>scrypt re-hashes your input with your salt. Fake usernames take the same time to check.</p></li>
+      <li><span>4</span><h3>Second factor</h3><p>A TOTP or emailed code. Wrong codes count toward the lockout too.</p></li>
+      <li><span>5</span><h3>Device check</h3><p>The session ID is regenerated, and an unknown browser triggers an email or SMS alert.</p></li>
+    </ol>
+  </section>
+
+  <section class="section" id="defences">
+    <div class="section-head">
+      <span class="eyebrow">Web attack defences</span>
+      <h2>Built to shrug off the OWASP classics.</h2>
+    </div>
+    <div class="defence-grid">
+      <article class="defence">
+        <h3><%- icon('database') %> SQL injection</h3>
+        <p>Every query uses bound parameters. Search text never becomes SQL, and even <code>%</code> and <code>_</code> are escaped.</p>
+        <pre><code>db.prepare("SELECT * FROM users WHERE username = ?")
+  .get(input) <span class="c">// ' OR 1=1 -- is just text</span></code></pre>
+      </article>
+      <article class="defence">
+        <h3><%- icon('code') %> Cross-site scripting</h3>
+        <p>All output is HTML-escaped, and a strict Content-Security-Policy blocks inline scripts, so injected markup can't run.</p>
+        <pre><code>&lt;script&gt;alert(1)&lt;/script&gt;
+<span class="c">→ rendered as harmless text</span></code></pre>
+      </article>
+      <article class="defence">
+        <h3><%- icon('shieldCheck') %> Cross-site request forgery</h3>
+        <p>Every form carries a per-session token, the Origin header is checked, and cookies are <code>SameSite=Strict</code> and <code>HttpOnly</code>.</p>
+        <pre><code>POST /account/password  (no token)
+<span class="c">→ 403 Request blocked</span></code></pre>
+      </article>
+    </div>
+    <div class="cta-band">
+      <div><h2>Try to break in.</h2><p>Create an account, then attack it with wrong passwords, injection strings or forged forms, and watch the audit log.</p></div>
+      <a class="btn btn-primary btn-lg" href="/register">Get started <%- icon('arrowRight') %></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <span><%- icon('shield') %> <%= appName %> secure access portal</span>
+  <span class="muted">Node.js · Express · SQLite · scrypt · TOTP</span>
+</footer>
+<%- include('partials/foot') %>

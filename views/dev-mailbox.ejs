@@ -1,0 +1,20 @@
+<%- include('partials/head', { bodyClass: 'mailbox-body' }) %>
+<main class="mailbox">
+  <header class="mailbox-head">
+    <%- include('partials/logo') %>
+    <div><h1>Dev mailbox</h1><p class="muted">Every email and SMS the app sent. Development only; it's turned off when <code>NODE_ENV=production</code>.</p></div>
+    <a class="btn btn-ghost btn-sm" href="/dev/mailbox"><%- icon('refresh') %> Refresh</a>
+  </header>
+  <% if (!messages.length) { %><p class="empty-box"><%- icon('inbox') %> Nothing sent yet. Register an account to see the verification email here.</p><% } %>
+  <% for (const m of messages) { %>
+    <article class="mail">
+      <header>
+        <span class="tag <%= m.channel === 'sms' ? 'tag-violet' : 'tag-ok' %>"><%= m.channel %></span>
+        <strong><%= m.subject || 'SMS message' %></strong>
+        <span class="muted small">to <%= m.recipient %> · <%= ago(m.created_at) %></span>
+      </header>
+      <pre><% for (const part of m.body.split(/(https?:\/\/[^\s]+)/)) { if (/^https?:\/\//.test(part)) { %><a href="<%= part %>"><%= part %></a><% } else { %><%= part %><% } } %></pre>
+    </article>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

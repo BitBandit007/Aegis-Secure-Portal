@@ -1,0 +1,15 @@
+<%- include('../partials/app-start', { subtitle: 'Every security event across all accounts.' }) %>
+<section class="panel">
+  <form class="search-bar" method="get" action="/admin/audit" role="search">
+    <div class="input-icon grow"><%- icon('search') %><input type="search" name="q" value="<%= q %>" placeholder="Search by user, event, IP, device or detail…" maxlength="80" aria-label="Search log" autofocus></div>
+    <select name="severity" aria-label="Severity">
+      <option value="">All severities</option>
+      <% for (const s of ['info', 'warning', 'danger']) { %><option value="<%= s %>" <%= severity === s ? 'selected' : '' %>><%= s %></option><% } %>
+    </select>
+    <button class="btn btn-primary">Search</button>
+    <% if (q || severity) { %><a class="btn btn-ghost" href="/admin/audit">Clear</a><% } %>
+  </form>
+  <%- include('../partials/activity-table', { rows: activity.rows, showUser: true }) %>
+  <%- include('../partials/pager', { data: activity, base: '/admin/audit', params: { q, severity } }) %>
+</section>
+<%- include('../partials/app-end') %>

@@ -1,0 +1,91 @@
+<%- include('../partials/app-start', { subtitle: 'Accounts, threats and sign-in activity across the whole system.' }) %>
+<section class="grid-stats">
+  <div class="stat"><span class="stat-icon violet"><%- icon('users') %></span><div><b><%= stats.users %></b><span>Users · <%= stats.online %> online</span></div></div>
+  <div class="stat"><span class="stat-icon green"><%- icon('check') %></span><div><b><%= stats.logins24 %></b><span>Sign-ins (24h)</span></div></div>
+  <div class="stat"><span class="stat-icon red"><%- icon('alert') %></span><div><b><%= stats.failed24 %></b><span>Failed attempts (24h)</span></div></div>
+  <div class="stat"><span class="stat-icon amber"><%- icon('lock') %></span><div><b><%= stats.locked %></b><span>Locked right now</span></div></div>
+</section>
+
+<section class="grid-main">
+  <div class="panel">
+    <div class="panel-head"><h2>Sign-ins, last 7 days</h2>
+      <div class="legend"><span><i class="dot ok"></i>Successful</span><span><i class="dot bad"></i>Failed</span></div></div>
+    <% const max = Math.max(1, ...days.map((d) => Math.max(d.ok, d.bad))); %>
+    <div class="bars">
+      <% for (const d of days) { %>
+        <div class="bar-col" title="<%= d.label %>: <%= d.ok %> successful, <%= d.bad %> failed">
+          <div class="bar-pair"><i class="bar ok" data-h="<%= Math.round(d.ok / max * 100) %>"></i><i class="bar bad" data-h="<%= Math.round(d.bad / max * 100) %>"></i></div>
+          <span><%= d.label %></span>
+        </div>
+      <% } %>
+    </div>
+    <div class="mini-stats">
+      <span><b><%= stats.totp %></b> use an authenticator app</span>
+      <span><b><%= stats.newDevices24 %></b> new-device alerts (24h)</span>
+      <span><b><%= stats.blocked24 %></b> attacks blocked (24h)</span>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recent alerts</h2><a class="link small" href="/admin/audit?severity=danger">View all</a></div>
+    <ul class="list compact">
+      <% for (const a of alerts) { %>
+        <li><span class="sev sev-<%= a.severity %>"></span><div><strong><%= labelFor(a.event) %></strong><span class="muted small"><%= a.username || 'unknown' %> · <%= a.ip %> · <%= ago(a.created_at) %></span></div></li>
+      <% } %>
+      <% if (!alerts.length) { %><li class="muted">All quiet. No warnings yet.</li><% } %>
+    </ul>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>User directory</h2><span class="muted small">Search by name, username, email or phone</span></div>
+  <form class="search-bar" method="get" action="/admin" role="search">
+    <div class="input-icon grow"><%- icon('search') %><input type="search" name="q" value="<%= q %>" placeholder="Search users…" maxlength="80" aria-label="Search users" autofocus></div>
+    <select name="role" aria-label="Role">
+      <option value="">Any role</option>
+      <option value="user" <%= role === 'user' ? 'selected' : '' %>>User</option>
+      <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>Admin</option>
+    </select>
+    <select name="status" aria-label="Status">
+      <option value="">Any status</option>
+      <% for (const [v, l] of [['active','Active'],['disabled','Disabled'],['locked','Locked out'],['unverified','Email unverified'],['totp','Has authenticator']]) { %>
+        <option value="<%= v %>" <%= status === v ? 'selected' : '' %>><%= l %></option>
+      <% } %>
+    </select>
+    <button class="btn btn-primary">Search</button>
+    <% if (q || role || status) { %><a class="btn btn-ghost" href="/admin">Clear</a><% } %>
+  </form>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>User</th><th>Role</th><th>Security</th><th>Last sign-in</th><th class="right">Actions</th></tr></thead>
+    <tbody>
+    <% if (!users.rows.length) { %><tr><td colspan="5" class="empty"><%- icon('search') %> No users match your search.</td></tr><% } %>
+    <% for (const u of users.rows) { const locked = u.locked_until > now; %>
+      <tr>
+        <td><div class="user-cell"><span class="avatar sm"><%= u.full_name.trim().charAt(0).toUpperCase() %></span>
+          <div><strong><%= u.full_name %></strong><span class="muted small">@<%= u.username %> · <%= u.email %></span></div></div></td>
+        <td><span class="tag <%= u.role === 'admin' ? 'tag-violet' : '' %>"><%= u.role %></span></td>
+        <td><div class="tags">
+          <% if (u.status === 'disabled') { %><span class="tag tag-bad">disabled</span><% } %>
+          <% if (locked) { %><span class="tag tag-bad">locked</span><% } %>
+          <% if (!u.email_verified_at) { %><span class="tag tag-warn">unverified</span><% } %>
+          <span class="tag <%= u.totp_enabled ? 'tag-ok' : '' %>"><%= u.totp_enabled ? 'TOTP' : 'email 2FA' %></span>
+        </div></td>
+        <td class="muted nowrap"><%= ago(u.last_login_at) %></td>
+        <td class="right actions">
+          <% const back = qs('/admin', { q, role, status, page: users.page > 1 ? users.page : '' }); %>
+          <% if (locked) { %>
+            <form method="post" action="/admin/users/<%= u.id %>/unlock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-ghost btn-sm">Unlock</button></form>
+          <% } %>
+          <% if (u.id !== user.id) { %>
+            <form method="post" action="/admin/users/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-ghost btn-sm <%= u.status === 'active' ? 'danger-text' : '' %>"><%= u.status === 'active' ? 'Disable' : 'Enable' %></button></form>
+            <form method="post" action="/admin/users/<%= u.id %>/role"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-ghost btn-sm"><%= u.role === 'admin' ? 'Demote' : 'Make admin' %></button></form>
+          <% } else { %><span class="muted small">you</span><% } %>
+        </td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table>
+  </div>
+  <%- include('../partials/pager', { data: users, base: '/admin', params: { q, role, status } }) %>
+</section>
+<%- include('../partials/app-end') %>
